@@ -1,11 +1,21 @@
 import chess
+import time
 
 board: chess.Board = chess.Board()
 
 noOption: [str] = ["uci", "isready"]
 
+VERSION = "0.0.1"
+
 # Using Fischer's suggested values
-PIECE_VALUES: dict = {chess.PAWN: 100, chess.KNIGHT: 300, chess.BISHOP: 325, chess.ROOK: 500, chess.QUEEN: 900, chess.KING: 0}
+PIECE_VALUES: dict = {
+    chess.PAWN: 100,
+    chess.KNIGHT: 300,
+    chess.BISHOP: 325,
+    chess.ROOK: 500,
+    chess.QUEEN: 900,
+    chess.KING: 0
+}
 
 # Piece-square tables
 PAWN_SQUARE_EVAL = [
@@ -74,8 +84,31 @@ KING_SQUARE_EVAL = [
 20,30,10,0,0,10,30,20
 ]
 
+PIECE_SQUARE_TABLES: dict = {
+    chess.PAWN: PAWN_SQUARE_EVAL,
+    chess.KNIGHT: KNIGHT_SQUARE_EVAL,
+    chess.BISHOP: BISHOP_SQUARE_EVAL,
+    chess.ROOK: ROOK_SQUARE_EVAL,
+    chess.QUEEN: QUEEN_SQUARE_EVAL,
+    chess.KING: KING_SQUARE_EVAL,
+}
+
+def evaluation(board: chess.Board) -> int:
+    value = 0
+
+    for square, piece in board.piece_map().items():
+        index = chess.square_mirror(square) if piece.color == chess.WHITE else square
+        material = PIECE_VALUES[piece.piece_type]
+        positional = PIECE_SQUARE_TABLES[piece.piece_type][index]
+
+        score = material + positional
+
+        value += score if piece.color == chess.WHITE else -score
+
+    return value
+
 # Evaluates a board based on total centipawn value of white pieces - total centipawn value of black pieces
-def eval(board: chess.Board) -> int:
+def eval0(board: chess.Board) -> int:
     value = 0
 
     # piece value evaluations
@@ -87,27 +120,28 @@ def eval(board: chess.Board) -> int:
     # 63 - index for black
     pieces = board.piece_map()
     for key in pieces.keys():
-        if pieces[key] == 'P':
+        piece = pieces[key].symbol()
+        if piece == 'P':
             value += PAWN_SQUARE_EVAL[key]
-        elif pieces[key] == 'p':
+        elif piece == 'p':
             value -= PAWN_SQUARE_EVAL[63-key]
-        elif pieces[key] == 'K':
+        elif piece == 'N':
             value += KNIGHT_SQUARE_EVAL[key]
-        elif pieces[key] == 'k':
+        elif piece == 'n':
             value -= KNIGHT_SQUARE_EVAL[63-key]
-        elif pieces[key] == 'B':
+        elif piece == 'B':
             value += BISHOP_SQUARE_EVAL[key]
-        elif pieces[key] == 'b':
+        elif piece == 'b':
             value -= BISHOP_SQUARE_EVAL[63-key]
-        elif pieces[key] == 'R':
+        elif piece == 'R':
             value += ROOK_SQUARE_EVAL[key]
-        elif pieces[key] == 'r':
+        elif piece == 'r':
             value -= ROOK_SQUARE_EVAL[63-key]
-        elif pieces[key] == 'Q':
+        elif piece == 'Q':
             value += QUEEN_SQUARE_EVAL[key]
-        elif pieces[key] == 'q':
+        elif piece == 'q':
             value -= QUEEN_SQUARE_EVAL[63-key]
-        elif pieces[key] == 'K':
+        elif piece == 'K':
             value += KING_SQUARE_EVAL[key]
         else:
             value -= KING_SQUARE_EVAL[63-key]
@@ -116,44 +150,83 @@ def eval(board: chess.Board) -> int:
 
     return value
 
-def findMove(board: chess.Board) -> chess.Move:
-    bestEval: int = -999999999
-    bestMove: chess.Move = None
+def findMove(
+    board: chess.Board,
+    depth: int
+) -> tuple[chess.Move | None, int]:
+
+    bestEval = -INFINITY
+    bestMove = None
+    totalNodes = 0
+
+    alpha = -INFINITY
+    beta = INFINITY
+
     for move in board.legal_moves:
         board.push(move)
-        currEval = negamax(board, 3, -10000, 10000)
-        if(currEval > bestEval):
-            bestEval = currEval
-            bestMove = move
+        score, pv, nodes = negamax(board, depth - 1, -beta, -alpha)
+        score = -score
+        totalNodes += nodes
         board.pop()
-    return bestMove
+
+        if score > bestEval:
+            bestEval = score
+            bestMove = move
+
+        alpha = max(alpha, score)
+
+    return bestMove, bestEval, totalNodes, pv
 
 # find the value of a position through negamax search at a given depth
-def negamax(board: chess.Board, depth: int, alpha: int, beta: int):
-    bestEval = -999999999
-    if depth == 0:
-        return eval(board) if board.turn else -eval(board)
+MATE_SCORE = 100_000
+INFINITY = 1_000_000
+
+def negamax(
+    board: chess.Board,
+    depth: int,
+    alpha: int,
+    beta: int
+) -> tuple[int, list[chess.Move], int]:
+
+    if board.is_checkmate():
+        return -MATE_SCORE - depth, [], 1
+
+    if board.is_game_over():
+        return 0, [], 1
+
+    if depth <= 0:
+        return evaluation(board) if board.turn else -evaluation(board), [], 1
+
+    bestEval = -INFINITY
+    bestPV = []
+    totalNodes = 1
+
     for move in board.legal_moves:
         board.push(move)
-        bestEval = -negamax(board, depth - 1, alpha, beta) if board.turn else negamax(board, depth - 1, alpha, beta)
+        score, pv, nodes = negamax(board, depth - 1, -beta, -alpha)
+        score = -score
+        totalNodes += nodes
         board.pop()
-        if(not board.turn):
-            alpha = max(alpha, bestEval)
-            if(beta <= alpha):
-                return bestEval
-        else:
-            beta = min(beta, bestEval)
-            if(beta <= alpha):
-                return bestEval
-    return bestEval
+
+        if score > bestEval:
+            bestEval = score
+            bestPV = [move] + pv
+
+        alpha = max(alpha, score)
+        if alpha >= beta:
+            break
+
+    return bestEval, bestPV, totalNodes
 
 def simpleCommand(operation: str):
     if operation == "uci":
-        print("id name ChessEngine")
-        print("id author Alain Lou")
+        print(f"id name Partner'27 aka ChessEngine, version {VERSION}")
+        print("id author Alain Lou and Philippe 'iAPX' Vigier (https://github.com/iAPX/partner27)")
         print("uciok")
     elif operation == "isready":
         print("readyok")
+    elif operation == "ucinewgame":
+        board.reset()
 
 def handleCommand(operation: str, parameters: [str]):
     # TODO handle when they give FEN notation
@@ -165,17 +238,30 @@ def handleCommand(operation: str, parameters: [str]):
             board.push_uci(parameters[-1])
 
     elif operation == "go":
-        toMove: chess.Move = findMove(board)
+        # @TODO max_depth parameter : GO DEPTH x
+        # @TODO extention : GO DEPTH x+
+        startTime = time.perf_counter()
+        for depth in range(6):
+            toMove, evaluation, totalNodes, pv = findMove(board, depth+1)
+            elapsedTime = int((time.perf_counter() - startTime) * 1000)
+            pvString = " ".join(move.uci() for move in pv)
+            nps = int(totalNodes * 1000 / elapsedTime)
+            print(f"info depth {depth} score cp {evaluation} nodes {totalNodes} nps {nps} time {elapsedTime} pv {toMove} {pvString}")
         board.push(toMove)
         print("bestmove", toMove)
 
 # We can make this I/O loop async eventually
 while True:
-    line: str = input()
-    if line == "quit":
+    line = input().strip()
+
+    if not line:
+        continue
+
+    operation, _, parameters = line.partition(" ")
+
+    if operation == "quit":
         break
-    elif not " " in line:
-        simpleCommand(line)        
+    elif operation in ("uci", "isready"):
+        simpleCommand(operation)
     else:
-        flag = line.index(" ")
-        handleCommand(line[:flag], line[flag+1:])
+        handleCommand(operation, parameters)

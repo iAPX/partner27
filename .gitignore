@@ -8,3 +8,7 @@
 
 #Configuration Files
 /.vscode
+
+#venv
+.venv
+
