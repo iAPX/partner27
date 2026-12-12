@@ -15,6 +15,7 @@ This is a Universal Chess Interface engine and uses the [lichess-bot bridge](htt
 
 ## My own extensions
 There is my plan
+0. Document installation of both Partner'27 and Lichess Bot
 1. Evaluate this Engine through a Lichess Bot
 2. Evaluate the value added by my own big Opening Library (and reevaluate it if needed)
 3. Extends the evaluation function

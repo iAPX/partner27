@@ -1,0 +1,2 @@
+# Lichess Bot installation steps
+
