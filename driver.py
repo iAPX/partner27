@@ -254,12 +254,13 @@ def handleCommand(operation: str, parameters: [str]):
         # @TODO max_depth parameter : GO DEPTH x
         # @TODO extention : GO DEPTH x+
         startTime = time.perf_counter()
-        for depth in range(6):
+        for depth in range(4):
+            print(f"info depth {depth}")
             toMove, evaluation, totalNodes, pv = findMove(board, depth+1)
             elapsedTime = int((time.perf_counter() - startTime) * 1000)
             pvString = " ".join(move.uci() for move in pv)
             nps = int(totalNodes * 1000 / elapsedTime)
-            print(f"info depth {depth} score cp {evaluation} nodes {totalNodes} nps {nps} time {elapsedTime} pv {toMove} {pvString}")
+            print(f"info depth {depth} score cp {evaluation} nodes {totalNodes} nps {nps} time {elapsedTime} pv {toMove}")
         board.push(toMove)
         print("bestmove", toMove)
 
