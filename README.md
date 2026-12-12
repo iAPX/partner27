@@ -1,6 +1,9 @@
 # ChessEngine
 Python 3 UCI chess engine, initially created by [Alain Lou](https://github.com/alainlou/).
 
+[Installation of Partner'27](./docs/INSTALL.md)
+[Installation of Lichess Bot](./docs/LICHESS-BOT.md)
+
 ## Introduction
 There are three main subtasks in this repository:
 1. Board evaluation
@@ -15,10 +18,21 @@ This is a Universal Chess Interface engine and uses the [lichess-bot bridge](htt
 
 ## My own extensions
 There is my plan
-0. Document installation of both Partner'27 and Lichess Bot
-1. Evaluate this Engine through a Lichess Bot
-2. Evaluate the value added by my own big Opening Library (and reevaluate it if needed)
-3. Extends the evaluation function
-4. Go to Monte-Carlo to enjoy life, and moreover fine-tune evaluation parameters (old and new)
-5. If successful (and drunk !), port it to C++
-6. If CUI (Coding Under Influence), make the C++ port works on ESP32
+- [ ] Document installation of both Partner'27 and Lichess Bot
+- [ ] Adds Polyglot opening book
+- [ ] Evaluate this Engine through a Lichess Bot
+- [ ] Evaluate the value added by my own big Opening Library (and reevaluate it if needed)
+- [ ] Extends the evaluation function
+- [ ] Go to Monte-Carlo to enjoy life, and moreover fine-tune evaluation parameters (old and new)
+- [ ] If successful (and drunk !), port it to C++
+- [ ] If CUI (Coding Under Influence), make the C++ port works on ESP32
+
+## AI disclaimer
+I use AI in each and every phase of the development, including agentic coding.
+So maybe this qualify for AI slop ? Your call !
+But each commit have been reviewed by me, if not in part or entirely wrote by myself, and under my personal responsibility and my name.
+
+AI used :
+- Qwen 4 35b A3b (local), through LM Studio Bionic
+- Sonnet 5.5 (Anthropic cloud) for organizing ideas, no code, through Claude Code
+- Quen 3.8 27b (local) for some unsuccesfull tries, through LM Studio Bionic, don't work as expected
