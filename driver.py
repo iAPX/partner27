@@ -1,4 +1,6 @@
 import chess
+import chess.polyglot
+import os
 import time
 
 board: chess.Board = chess.Board()
@@ -238,6 +240,17 @@ def handleCommand(operation: str, parameters: [str]):
             board.push_uci(parameters[-1])
 
     elif operation == "go":
+        # Check Polyglot opening book (short-circuit)
+        book_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "private", "openings.bin")
+        if os.path.exists(book_path):
+            book = chess.polyglot.MemoryMappedReader(book_path)
+            entries = list(book.find_all(board))
+            if entries:
+                move = book.find(board).move
+                board.push(move)
+                print(f"bestmove {move.uci()}")
+                book.close()
+                return
         # @TODO max_depth parameter : GO DEPTH x
         # @TODO extention : GO DEPTH x+
         startTime = time.perf_counter()

@@ -18,9 +18,9 @@ This is a Universal Chess Interface engine and uses the [lichess-bot bridge](htt
 
 ## My own extensions
 There is my plan
-- [ ] Document installation of both Partner'27 and Lichess Bot
-- [ ] Adds Polyglot opening book
-- [ ] Evaluate this Engine through a Lichess Bot
+- [X] Document installation of both Partner'27 and Lichess Bot
+- [X] Adds Polyglot opening book [ChrisWhittington/polyglot-books on GitHub](https://github.com/ChrisWhittington/polyglot-books/), [book.bin created by Jeroen Noomen for Rebel](https://github.com/ChrisWhittington/polyglot-books/releases/latest/download/book.zip)
+- [ ] Evaluate this Engine through a Lichess Bot, as-is
 - [ ] Evaluate the value added by my own big Opening Library (and reevaluate it if needed)
 - [ ] Extends the evaluation function
 - [ ] Go to Monte-Carlo to enjoy life, and moreover fine-tune evaluation parameters (old and new)
