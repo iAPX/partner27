@@ -164,6 +164,7 @@ def findMove(
     alpha = -INFINITY
     beta = INFINITY
 
+    bestPV = []
     for move in board.legal_moves:
         board.push(move)
         score, pv, nodes = negamax(board, depth - 1, -beta, -alpha)
@@ -174,10 +175,11 @@ def findMove(
         if score > bestEval:
             bestEval = score
             bestMove = move
+            bestPV = [move] + pv
 
         alpha = max(alpha, score)
 
-    return bestMove, bestEval, totalNodes, pv
+    return bestMove, bestEval, totalNodes, bestPV
 
 # find the value of a position through negamax search at a given depth
 MATE_SCORE = 100_000
@@ -260,7 +262,7 @@ def handleCommand(operation: str, parameters: [str]):
             elapsedTime = int((time.perf_counter() - startTime) * 1000)
             pvString = " ".join(move.uci() for move in pv)
             nps = int(totalNodes * 1000 / elapsedTime)
-            print(f"info depth {depth} score cp {evaluation} nodes {totalNodes} nps {nps} time {elapsedTime} pv {toMove}")
+            print(f"info depth {depth} score cp {evaluation} nodes {totalNodes} nps {nps} time {elapsedTime} pv {pvString}")
         board.push(toMove)
         print("bestmove", toMove)
 
