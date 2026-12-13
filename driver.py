@@ -237,8 +237,8 @@ def handleCommand(operation: str, parameters: [str]):
 
     if operation == "position":
         parts = parameters.split()
-        board.reset()
         if "startpos" in parts:
+            board.reset()
             idx = parts.index("startpos")
             moves = parts[idx + 1:]
         elif "fen" in parts:
@@ -248,7 +248,9 @@ def handleCommand(operation: str, parameters: [str]):
             moves = parts[idx + 7:]
             board = chess.Board(fen)
         else:
-            return
+            moves = parts
+
+        # Now handles the optional moves
         for moveStr in moves:
             if moveStr == "moves":
                 continue
