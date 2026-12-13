@@ -233,13 +233,26 @@ def simpleCommand(operation: str):
         board.reset()
 
 def handleCommand(operation: str, parameters: [str]):
-    # TODO handle when they give FEN notation
     global board
 
-    if operation == "position" and "startpos" in parameters: #set the position of the internal board
-        parameters = parameters.split()
-        if parameters[-1] != "startpos":
-            board.push_uci(parameters[-1])
+    if operation == "position":
+        parts = parameters.split()
+        board.reset()
+        if "startpos" in parts:
+            idx = parts.index("startpos")
+            moves = parts[idx + 1:]
+        elif "fen" in parts:
+            idx = parts.index("fen")
+            fen_parts = parts[idx + 1:idx + 7]
+            fen = " ".join(fen_parts)
+            moves = parts[idx + 7:]
+            board = chess.Board(fen)
+        else:
+            return
+        for moveStr in moves:
+            if moveStr == "moves":
+                continue
+            board.push_uci(moveStr)
 
     elif operation == "go":
         # Check Polyglot opening book (short-circuit)
@@ -250,6 +263,7 @@ def handleCommand(operation: str, parameters: [str]):
             if entries:
                 move = book.find(board).move
                 board.push(move)
+                print("info nodes 0")
                 print(f"bestmove {move.uci()}")
                 book.close()
                 return
