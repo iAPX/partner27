@@ -95,6 +95,7 @@ PIECE_SQUARE_TABLES: dict = {
     chess.KING: KING_SQUARE_EVAL,
 }
 
+# Evaluates a board based on total centipawn value of white pieces - total centipawn value of black pieces
 def evaluation(board: chess.Board) -> int:
     value = 0
 
@@ -106,49 +107,6 @@ def evaluation(board: chess.Board) -> int:
         score = material + positional
 
         value += score if piece.color == chess.WHITE else -score
-
-    return value
-
-# Evaluates a board based on total centipawn value of white pieces - total centipawn value of black pieces
-def eval0(board: chess.Board) -> int:
-    value = 0
-
-    # piece value evaluations
-    for key in PIECE_VALUES.keys():
-        value += len(board.pieces(key, chess.WHITE)) * PIECE_VALUES[key]
-        value -= len(board.pieces(key, chess.BLACK)) * PIECE_VALUES[key]
-
-    # positional evaluations (it needs to take into account if anything is being attacked)
-    # 63 - index for black
-    pieces = board.piece_map()
-    for key in pieces.keys():
-        piece = pieces[key].symbol()
-        if piece == 'P':
-            value += PAWN_SQUARE_EVAL[key]
-        elif piece == 'p':
-            value -= PAWN_SQUARE_EVAL[63-key]
-        elif piece == 'N':
-            value += KNIGHT_SQUARE_EVAL[key]
-        elif piece == 'n':
-            value -= KNIGHT_SQUARE_EVAL[63-key]
-        elif piece == 'B':
-            value += BISHOP_SQUARE_EVAL[key]
-        elif piece == 'b':
-            value -= BISHOP_SQUARE_EVAL[63-key]
-        elif piece == 'R':
-            value += ROOK_SQUARE_EVAL[key]
-        elif piece == 'r':
-            value -= ROOK_SQUARE_EVAL[63-key]
-        elif piece == 'Q':
-            value += QUEEN_SQUARE_EVAL[key]
-        elif piece == 'q':
-            value -= QUEEN_SQUARE_EVAL[63-key]
-        elif piece == 'K':
-            value += KING_SQUARE_EVAL[key]
-        else:
-            value -= KING_SQUARE_EVAL[63-key]
-
-    # evaluation of tempo distributed between the evaluation and search functions
 
     return value
 
@@ -272,13 +230,16 @@ def handleCommand(operation: str, parameters: [str]):
         # @TODO max_depth parameter : GO DEPTH x
         # @TODO extention : GO DEPTH x+
         startTime = time.perf_counter()
-        for depth in range(4):
-            print(f"info depth {depth}")
-            toMove, evaluation, totalNodes, pv = findMove(board, depth+1)
-            elapsedTime = int((time.perf_counter() - startTime) * 1000) + 1
-            pvString = " ".join(move.uci() for move in pv)
-            nps = int(totalNodes * 1000 / elapsedTime)
-            print(f"info depth {depth} score cp {evaluation} nodes {totalNodes} nps {nps} time {elapsedTime} pv {pvString}")
+
+        # Fixed Depth 4
+        depth = 4
+        print(f"info depth {depth}")
+        toMove, evaluation, totalNodes, pv = findMove(board, depth+1)
+        elapsedTime = int((time.perf_counter() - startTime) * 1000) + 1
+        pvString = " ".join(move.uci() for move in pv)
+        nps = int(totalNodes * 1000 / elapsedTime)
+        print(f"info depth {depth} score cp {evaluation} nodes {totalNodes} nps {nps} time {elapsedTime} pv {pvString}")
+
         board.push(toMove)
         print("bestmove", toMove)
 
