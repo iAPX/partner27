@@ -20,8 +20,10 @@ This is a Universal Chess Interface engine and uses the [lichess-bot bridge](htt
 There is my plan
 - [X] Document installation of both Partner'27 and Lichess Bot
 - [X] Adds Polyglot opening book [ChrisWhittington/polyglot-books on GitHub](https://github.com/ChrisWhittington/polyglot-books/), [book.bin created by Jeroen Noomen for Rebel](https://github.com/ChrisWhittington/polyglot-books/releases/latest/download/book.zip)
-- [ ] Evaluate this Engine through a Lichess Bot, as-is
+- [X] Evaluate this Engine through a Lichess Bot, as-is : 1400-1600 ELO
 - [ ] Evaluate the value added by my own big Opening Library (and reevaluate it if needed)
+- [X] Evaluate through ordered move list
+- [ ] Do a quiescence search, using time provided by ordered move list
 - [ ] Extends the evaluation function
 - [ ] Go to Monte-Carlo to enjoy life, and moreover fine-tune evaluation parameters (old and new)
 - [ ] If successful (and drunk !), port it to C++

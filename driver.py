@@ -7,7 +7,7 @@ board: chess.Board = chess.Board()
 
 noOption: [str] = ["uci", "isready"]
 
-VERSION = "0.0.1"
+VERSION = "0.0.2"
 
 # Using Fischer's suggested values
 PIECE_VALUES: dict = {
@@ -95,6 +95,25 @@ PIECE_SQUARE_TABLES: dict = {
     chess.KING: KING_SQUARE_EVAL,
 }
 
+# MVV-LVA move ordering score: higher = more likely to be good
+PIECE_VALUES_ORDER: dict = {
+    chess.PAWN: 1,
+    chess.KNIGHT: 2,
+    chess.BISHOP: 3,
+    chess.ROOK: 4,
+    chess.QUEEN: 5,
+}
+
+def move_score(board: chess.Board, move: chess.Move) -> int:
+    """Score a move for ordering (MVV-LVA + promotion bonus)."""
+    score = 0
+    victim = board.piece_at(move.to_square)
+    if victim:
+        score = 10000 * PIECE_VALUES_ORDER.get(victim.piece_type, 0) - PIECE_VALUES_ORDER.get(board.piece_at(move.from_square).piece_type, 0)
+    if move.promotion:
+        score += 10000 + PIECE_VALUES_ORDER.get(move.promotion, 0)
+    return score
+
 # Evaluates a board based on total centipawn value of white pieces - total centipawn value of black pieces
 def evaluation(board: chess.Board) -> int:
     value = 0
@@ -123,7 +142,8 @@ def findMove(
     beta = INFINITY
 
     bestPV = []
-    for move in board.legal_moves:
+    moves = sorted(board.legal_moves, key=lambda m: move_score(board, m), reverse=True)
+    for move in moves:
         board.push(move)
         score, pv, nodes = negamax(board, depth - 1, -beta, -alpha)
         score = -score
@@ -163,7 +183,8 @@ def negamax(
     bestPV = []
     totalNodes = 1
 
-    for move in board.legal_moves:
+    moves = sorted(board.legal_moves, key=lambda m: move_score(board, m), reverse=True)
+    for move in moves:
         board.push(move)
         score, pv, nodes = negamax(board, depth - 1, -beta, -alpha)
         score = -score
@@ -227,8 +248,7 @@ def handleCommand(operation: str, parameters: [str]):
                 print(f"bestmove {move.uci()}")
                 book.close()
                 return
-        # @TODO max_depth parameter : GO DEPTH x
-        # @TODO extention : GO DEPTH x+
+
         startTime = time.perf_counter()
 
         # Fixed Depth 4
