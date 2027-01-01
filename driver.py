@@ -269,6 +269,9 @@ def handleCommand(operation: str, parameters: [str]):
 
         board.push(toMove)
         print("bestmove", toMove)
+        # Exit if game is over (lichess-bot doesn't send quit)
+        if board.is_game_over():
+            break
 
 # We can make this I/O loop async eventually
 while True:
