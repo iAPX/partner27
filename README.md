@@ -21,9 +21,8 @@ There is my plan
 - [X] Document installation of both Partner'27 and Lichess Bot
 - [X] Adds Polyglot opening book [ChrisWhittington/polyglot-books on GitHub](https://github.com/ChrisWhittington/polyglot-books/), [book.bin created by Jeroen Noomen for Rebel](https://github.com/ChrisWhittington/polyglot-books/releases/latest/download/book.zip)
 - [X] Evaluate this Engine through a Lichess Bot, as-is : 1400-1600 ELO
-- [ ] Evaluate the value added by my own big Opening Library (and reevaluate it if needed)
 - [X] Evaluate through ordered move list
-- [ ] Do a quiescence search, using time provided by ordered move list
+- [X] Do a quiescence search, using time provided by ordered move list
 - [ ] Extends the evaluation function
 - [ ] Go to Monte-Carlo to enjoy life, and moreover fine-tune evaluation parameters (old and new)
 - [ ] If successful (and drunk !), port it to C++
@@ -35,6 +34,5 @@ So maybe this qualify for AI slop ? Your call !
 But each commit have been reviewed by me, if not in part or entirely wrote by myself, and under my personal responsibility and my name.
 
 AI used :
-- Qwen 4 35b A3b (local), through LM Studio Bionic
+- Qwen 3.6 35b A3b (local), through LM Studio Bionic
 - Sonnet 5.5 (Anthropic cloud) for organizing ideas, no code, through Claude Code
-- Quen 3.8 27b (local) for some unsuccesfull tries, through LM Studio Bionic, don't work as expected

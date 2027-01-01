@@ -105,13 +105,20 @@ PIECE_VALUES_ORDER: dict = {
 }
 
 def move_score(board: chess.Board, move: chess.Move) -> int:
-    """Score a move for ordering (MVV-LVA + promotion bonus)."""
+    """Score a move for ordering (MVV-LVA + pst delta for quiet moves)."""
     score = 0
     victim = board.piece_at(move.to_square)
     if victim:
         score = 10000 * PIECE_VALUES_ORDER.get(victim.piece_type, 0) - PIECE_VALUES_ORDER.get(board.piece_at(move.from_square).piece_type, 0)
     if move.promotion:
         score += 10000 + PIECE_VALUES_ORDER.get(move.promotion, 0)
+    else:
+        # Quiet move: score by piece-square table delta (improvement)
+        mover = board.piece_at(move.from_square)
+        pst = PIECE_SQUARE_TABLES[mover.piece_type]
+        old_idx = chess.square_mirror(move.from_square) if mover.color == chess.WHITE else move.from_square
+        new_idx = chess.square_mirror(move.to_square) if mover.color == chess.WHITE else move.to_square
+        score = pst[new_idx] - pst[old_idx]
     return score
 
 # Evaluates a board based on total centipawn value of white pieces - total centipawn value of black pieces
